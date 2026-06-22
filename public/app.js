@@ -1,4 +1,5 @@
 let priceChart = null;
+let allRecords = [];
 
 document.addEventListener('DOMContentLoaded', () => {
     fetchPrices();
@@ -20,14 +21,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 表單提交
     document.getElementById('submit-form').addEventListener('click', async () => {
-const rawDate = document.getElementById('add-date').value;
-const parts = rawDate.split('-');
-const date = `${parts[0]}/${parts[1]}/${parts[2]}`;
+        const rawDate = document.getElementById('add-date').value;
+        const parts = rawDate.split('-');
+        const date = `${parts[0]}/${parts[1]}/${parts[2]}`;
         const type = document.querySelector('input[name="oil-type"]:checked').value;
         const price = parseFloat(document.getElementById('add-price').value);
 
-        if (!date || !price) {
+        // 基本驗證
+        if (!rawDate || !price || price <= 0) {
             alert('請填寫完整資訊');
+            return;
+        }
+
+        // 年份驗證：必須是4位數且在合理範圍內
+        const yearCheck = parseInt(parts[0]);
+        if (isNaN(yearCheck) || parts[0].length !== 4 || yearCheck < 2000 || yearCheck > 2099) {
+            alert('請輸入正確的年份格式（2000～2099）');
             return;
         }
 
@@ -64,27 +73,30 @@ async function fetchPrices() {
 
     try {
         const res = await fetch(url);
-        const data = await res.json();
-        updateUI(data);
+        allRecords = await res.json();
+        updateUI();
     } catch (error) {
         console.error('Fetch error:', error);
     }
 }
 
-function updateUI(records) {
-    updateTable(records);
-    updateChart(records);
+function updateUI() {
+    updateTable();
+    updateChart(allRecords); // 圖表始終顯示全部目前的篩選結果
 }
 
-function updateTable(records) {
+function updateTable() {
     const tbody = document.querySelector('#price-table tbody');
     tbody.innerHTML = '';
 
-    // 已經保證 records 中的 date 是 YYYY-MM-DD 格式，直接反向排序
-    const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date));
+    // 依日期反向排序
+    const sorted = [...allRecords].sort((a, b) => b.date.localeCompare(a.date));
 
     sorted.forEach(r => {
         const tr = document.createElement('tr');
+        // 根據油品設定背景色
+        if (r.type === '92無鉛汽油') tr.classList.add('row-92');
+        if (r.type === '95無鉛汽油') tr.classList.add('row-95');
         tr.innerHTML = `
             <td>${r.date}</td>
             <td>${r.type}</td>
@@ -96,16 +108,16 @@ function updateTable(records) {
 
 function updateChart(records) {
     const ctx = document.getElementById('priceChart').getContext('2d');
-    
-    // 確保日期排序與取得唯一日期 (records 已經是 YYYY-MM-DD)
+
+    // 確保日期排序與取得唯一日期
     const dates = [...new Set(records.map(r => r.date))].sort();
-    
+
     // 準備資料集
     const datasets = [];
     const types = ['92無鉛汽油', '95無鉛汽油'];
     const colors = {
-        '92無鉛汽油': '#88a2b1',
-        '95無鉛汽油': '#9a6f66'
+        '92無鉛汽油': '#115A9E', // 主色深藍
+        '95無鉛汽油': '#9C1F25'  // 強調暗紅
     };
 
     types.forEach(type => {
@@ -118,7 +130,10 @@ function updateChart(records) {
                     return found ? found.price : null;
                 }),
                 borderColor: colors[type],
-                backgroundColor: colors[type] + '33',
+                backgroundColor: colors[type],
+                borderWidth: 3, // 加粗線條
+                pointRadius: 4,
+                pointBackgroundColor: colors[type],
                 fill: false,
                 tension: 0.1
             });
