@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>油價資訊觀測站</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>油價資訊觀測站</h1>
+        <p>今天加油了嗎？</p>
+    </header>
+
+    <div class="container">
+        <!-- 查詢區 -->
+        <section class="search-box">
+            <div class="input-group">
+                <label for="filter-type">油品種類</label>
+                <select id="filter-type">
+                    <option value="全部">全部</option>
+                    <option value="92無鉛汽油">92無鉛汽油</option>
+                    <option value="95無鉛汽油">95無鉛汽油</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="start-date">起始日期</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="input-group">
+                <label for="end-date">結束日期</label>
+                <input type="date" id="end-date">
+            </div>
+            <button class="btn-search" id="btn-search">
+                <i class="fas fa-search"></i> 查詢
+            </button>
+        </section>
+
+        <!-- 圖表區 -->
+        <section class="chart-container">
+            <canvas id="priceChart"></canvas>
+        </section>
+
+        <!-- 表格區 -->
+        <section class="table-container">
+            <table id="price-table">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>油品種類</th>
+                        <th>價格 (元/公升)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- JS Rows Here -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- 懸浮按鈕 -->
+    <button class="fab" id="open-modal">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- 新增彈窗 -->
+    <div class="modal" id="add-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> 新增油價記錄</h2>
+            </div>
+            <div class="modal-body">
+                <form id="add-form">
+                    <div class="input-group">
+                        <label>日期</label>
+                        <input type="date" id="add-date" required>
+                    </div>
+                    <div class="input-group">
+                        <label>油品種類</label>
+                        <div>
+                            <input type="radio" name="oil-type" value="92無鉛汽油" id="type-92" checked>
+                            <label for="type-92">92無鉛汽油</label>
+                            <input type="radio" name="oil-type" value="95無鉛汽油" id="type-95">
+                            <label for="type-95">95無鉛汽油</label>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>價格 (正小數)</label>
+                        <input type="number" id="add-price" step="0.1" min="0.1" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" id="close-modal">取消</button>
+                <button class="btn-submit" id="submit-form">送出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
