@@ -2,6 +2,15 @@ let priceChart = null;
 let allRecords = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+    // 預設顯示最近一年的資料
+    const today = new Date();
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(today.getFullYear() - 1);
+    
+    const format = d => d.toISOString().split('T')[0];
+    document.getElementById('start-date').value = format(oneYearAgo);
+    document.getElementById('end-date').value = format(today);
+    
     fetchPrices();
 
     // 查詢按鈕點擊
@@ -115,10 +124,10 @@ function updateChart(records) {
     // 準備資料集
     const datasets = [];
     const types = ['92無鉛汽油', '95無鉛汽油'];
-    const colors = {
-        '92無鉛汽油': '#115A9E', // 主色深藍
-        '95無鉛汽油': '#9C1F25'  // 強調暗紅
-    };
+   const colors = {
+    '92無鉛汽油': '#A5D1C1',
+    '95無鉛汽油': '#FF875F'
+};
 
     types.forEach(type => {
         const typeData = records.filter(r => r.type === type);
